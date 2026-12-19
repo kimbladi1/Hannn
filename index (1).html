@@ -18,6 +18,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* opening */
 #intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 38%,#fff7fa 0%,transparent 42%),linear-gradient(145deg,#fbd8e2 0%,#fff2f5 52%,#f2e9f1 100%);transition:opacity .65s ease,visibility .65s;cursor:pointer}
 #intro:focus-visible{outline:3px solid #d88da2;outline-offset:-8px}
+#intro-dismiss{position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent}
+#intro-dismiss:focus-visible{outline:3px solid #d88da2;outline-offset:-8px}
 #intro:before,#intro:after{content:"";position:absolute;width:60vw;height:60vw;max-width:520px;max-height:520px;border-radius:50%;filter:blur(2px);pointer-events:none}
 #intro:before{top:-30vw;left:-18vw;background:radial-gradient(circle,#fff8 0%,transparent 68%)}
 #intro:after{right:-28vw;bottom:-38vw;background:radial-gradient(circle,#f0c7d777 0%,transparent 68%)}
@@ -104,6 +106,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seek:disabled{opacity:.52;cursor:default}
 .player-times{display:flex;justify-content:space-between;color:var(--soft);font-size:11px;font-variant-numeric:tabular-nums}
 .player-status{min-height:1.4em;margin-top:8px;color:#987380;font-size:12px;text-align:center}
+.store-link{display:block;width:fit-content;margin:7px auto 0;color:#9b5870;font-size:12px;font-weight:600;text-decoration:none}
+.store-link:hover{text-decoration:underline}
+.store-link[hidden]{display:none}
 .song-list{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;padding:2px 3px 8px}
 .song{display:flex;align-items:center;gap:11px;width:100%;min-width:0;max-width:100%;text-align:left;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.95);border-radius:19px;padding:8px 10px;color:var(--ink);box-shadow:0 4px 12px rgba(114,83,98,.06);transition:transform .18s,border-color .2s,background .2s,box-shadow .2s}
 .song:active{transform:scale(.985)}
@@ -149,8 +154,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 
-<div id="intro" role="button" tabindex="0" aria-label="Tap to continue to the passcode">
-  <div class="intro-card">
+<div id="intro">
+  <button id="intro-dismiss" type="button" aria-label="Tap to continue to the passcode"></button>
+  <div class="intro-card" aria-hidden="true">
     <p class="intro-kicker">A little something</p>
     <div class="intro-heart" aria-hidden="true">
       <span class="intro-spark one">✦</span><span class="intro-spark two">✧</span>
@@ -226,24 +232,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ================= EDIT THIS PART ONLY ================= */
 const C = {
   password: "1117",          // change this to your four-digit code
-  lockTitle: "For my sweet girl",
-  lockHint: "Enter our four-digit code to open your little surprise.",  // shown on the lock screen
+  lockTitle: "Little gift for you 💌", // shown on the lock screen",
+  lockHint: "My girl's Birth year",  // shown on the lock screen
   autoplayFirstSong: true,       // starts Glue after she unlocks
 
   her: "Hannah",
   me: "Antonio",
   heroLine: "A simple gift that i made just for you.",
-  letter: [
-    "Hi my beautiful girl,",
-    "I wanted to make something that could stay, something you can open on a bad day, a slow day, or a day you just miss me.",
-    "You're my favorite person to be soft with. Even from far away, you make ordinary things like a matcha on a hot day, an ice cream you tell me about, and a flower in a shop window feel like little celebrations.",
-    "Thank you for being patient with the distance and for making home feel like a person, even through a screen.",
-    "I'm not going anywhere."
+letter: [
+  "Hi my beautiful Faye,",
+  "I made this for you because I wanted you to have something you can open whenever you miss me. On a slow day, on a bad day, or just a random Tuesday. It's small, but I put a lot of me into it.",
+  "You're my favorite person to be soft with. I don't have to act tough around you or have everything figured out. I can just be myself, and somehow that's always enough for you.",
+  "You make the little things feel big. A matcha on a hot day, the ice cream you tell me about, a tulip you spot in a shop window. I'm not even there, and I still end up smiling because of you.",
+  "I won't pretend the distance is easy. Some nights I just wish I could sit next to you without saying anything. But every call, every goodnight, every silly message makes it feel a little less far.",
+  "On the days you doubt yourself, I hope you remember how loved you are. By me, loudly, and for a long time.",
+  "Thank you for being patient with me, for choosing me, and for being my favorite part of every day.",
+  "I'm not going anywhere. I love you, Faye."
   ],
   memories: [
-    {e:"🎮", t:"The day we met",   d:"November 17, 2026", p:"We've met in a game called Neighbors"},
-    {e:"🌙", t:"Our late-night calls", d:"December 2026", p:"The goodnights, the time zones, games while on call, the nights you fell asleep on call, you look so cute when your sleeping."},
-    {e:"💌", t:"The day we chose each other", d:"December 12, 2026", p:"The day you confessed to me, I accepted it because i had feelings for you too but i was too lowkey :>."}
+    {e:"🎮", t:"The day we met",   d:"November 17, 2026", p:"We've met in a game, introduced me to your friends and had talks but i was interested at knowing you honestly. "},
+    {e:"🌙", t:"Our late-night calls", d:"December 2026", p:"The goodnights, the time zones, games while on call, the nights you fell asleep on call, you probably look so cute when your sleeping but i couldn't see it because we're not together."},
+    {e:"💌", t:"The day we chose each other", d:"December 12, 2026", p:"The day you confessed to me, I accepted it because i had feelings for you too but i was too lowkey and \"torpe, manhid\" TBH i really was."}
   ],
 
   /* photos go in /photos */
@@ -255,18 +264,18 @@ const C = {
   ],
   /* add your photos to /photos and update these paths */
   endPhotos: [
-    {src:"photos/ice-cream.jpg", e:"🍦", title:"Ice cream", caption:"", theme:"cream", tilt:"-3deg"},
-    {src:"photos/flowers.jpg", e:"🌷", title:"Flowers", caption:"", theme:"flower", tilt:"2deg"},
-    {src:"photos/matcha.jpg", e:"🍵", title:"Matcha", caption:"", theme:"matcha", tilt:"-2deg"}
+    {src:"photos/ice-cream.jpg", e:"🍦", title:"Ice cream", caption:"yummi", theme:"cream", tilt:"-3deg"},
+    {src:"photos/flowers.jpg", e:"🌷", title:"Flowers", caption:"beautiful", theme:"flower", tilt:"2deg"},
+    {src:"photos/matcha.jpg", e:"🍵", title:"Matcha", caption:"delicious", theme:"matcha", tilt:"-2deg"}
   ],
-  /* add the audio files to /music and cover images to /covers */
+  /* official short previews play in-page; links open the full track */
   songs: [
-    {n:"Glue Song", a:"beabadoobee", note:"our theme song", cover:"covers/glue.jpg", file:"music/glue.mp3", main:true},
-    {n:"Best Part", a:"Daniel Caesar & H.E.R.", cover:"covers/best-part.jpg", file:"music/best-part.mp4"},
-    {n:"Mahika", a:"Adie & Janine Teñoso", cover:"covers/mahika.jpg", file:"music/mahika.mp4"},
-    {n:"Perfect", a:"Ed Sheeran", cover:"covers/perfect.jpg", file:"music/perfect.mp4"},
-    {n:"Cotton Candy", a:"Artist name", cover:"covers/cotton-candy.jpg", file:"music/cotton-candy.mp4"},
-    {n:"Happy w U", a:"Arthur Nery", cover:"covers/happy-w-u.jpg", file:"music/happy-w-u.mp4"}
+    {n:"Glue Song", a:"beabadoobee", note:"our theme song", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/76/6e/b6/766eb6e4-d746-00cf-7009-5d3719854f65/196922349447_Cover.jpg/100x100bb.jpg", preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f9/6f/60/f96f6026-4134-b49b-234b-275b8ff5b6c9/mzaf_17653663805376085940.plus.aac.p.m4a", link:"https://music.apple.com/ph/album/glue-song/1667888596?i=1667888656&uo=4", main:true},
+    {n:"Best Part", a:"Daniel Caesar & H.E.R.", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b6/cd/1a/b6cd1a5b-83af-a1e2-0ad7-ea530fcf2522/859722261219.jpg/100x100bb.jpg", preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/e4/4f/52e44f76-2397-114f-e749-ea7b9cd18a3c/mzaf_7907771188147988307.plus.aac.p.m4a", link:"https://music.apple.com/ph/album/best-part-feat-h-e-r/1799080774?i=1799080776&uo=4"},
+    {n:"Mahika", a:"Adie & Janine Berdin", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e9/99/da/e999da24-a3ad-f1bc-d6b2-4146b8983a84/cover.jpg/100x100bb.jpg", preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/97/7e/10977eea-d11e-c61c-ceb0-040374165892/mzaf_16308192548002047297.plus.aac.p.m4a", link:"https://music.apple.com/ph/album/mahika/1622713746?i=1622713759&uo=4"},
+    {n:"Perfect", a:"Ed Sheeran", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/100x100bb.jpg", preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c7/ba/bc/c7babc66-f598-aaa6-bcf6-307281795817/mzaf_16337361235117168274.plus.aac.p.m4a", link:"https://music.apple.com/ph/album/perfect/1193701079?i=1193701400&uo=4"},
+    {n:"Cotton Candy", a:"Arthur Nery", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/98/cc/8c/98cc8c6f-7dd5-18ab-2af8-981cd9c13b7f/cover.jpg/100x100bb.jpg", preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/b1/e8/3cb1e858-9624-7fc5-f09a-f4148a6f4192/mzaf_1272568810288529586.plus.aac.p.m4a", link:"https://music.apple.com/ph/album/cotton-candy/1486562303?i=1486562446&uo=4"},
+    {n:"Happy w U", a:"Arthur Nery", preview:null, link:"https://music.youtube.com/search?q=Happy%20w%20U%20Arthur%20Nery", linkLabel:"Find on YouTube Music"}
   ],
   endLine: "I love you, always.",
   endSub: "Come back whenever you want."
@@ -330,14 +339,14 @@ C.photos.forEach(ph => {
   add([im, txt("p", "", ph.cap)]);
 });
 
-const aud = $("aud"); let cur = -1; const rows = [];
+const aud = $("aud"); let cur = -1, externalSelection = false; const rows = [];
 const playerCover = new Image();
 playerCover.className = "now-cover";
 playerCover.alt = "";
 playerCover.onerror = () => { playerCover.style.visibility = "hidden"; };
 const playerTitle = txt("strong", "now-title", C.songs[0].n);
 const playerArtist = txt("span", "now-artist", C.songs[0].a);
-const playerStatus = txt("p", "player-status", "Your theme song starts after unlock.");
+const playerStatus = txt("p", "player-status", "Official 30-second previews · full tracks open from the link below.");
 playerStatus.setAttribute("role", "status");
 const playerLabel = txt("span", "now-label", "Our theme song");
 const playerCopy = el("div", "now-copy");
@@ -361,13 +370,18 @@ const elapsed = txt("span", "", "0:00");
 const duration = txt("span", "", "0:00");
 const times = el("div", "player-times");
 times.append(elapsed, duration);
+const playerStoreLink = el("a", "store-link", "Full song on Apple Music ↗");
+playerStoreLink.target = "_blank";
+playerStoreLink.rel = "noopener noreferrer";
 const player = el("div", "music-player");
-player.append(playerHead, controls, seek, times, playerStatus);
+player.append(playerHead, controls, seek, times, playerStatus, playerStoreLink);
 const songWrap = el("div", "song-list");
 C.songs.forEach((s, i) => {
   const b = el("button", "song" + (s.main ? " main" : ""), '<img class="cov" alt=""><span class="song-copy"><b></b><small></small></span><span class="ply" aria-hidden="true">▶</span>');
   b.type = "button";
-  const img = b.querySelector("img"); img.src = s.cover; img.onerror = () => { img.style.visibility = "hidden"; };
+  const img = b.querySelector("img");
+  if (s.cover) { img.src = s.cover; img.onerror = () => { img.style.visibility = "hidden"; }; }
+  else img.style.visibility = "hidden";
   b.querySelector("b").textContent = s.n;
   b.querySelector("small").textContent = s.a + (s.note ? " · " + s.note : "");
   b.onclick = () => play(i);
@@ -378,23 +392,50 @@ function showSong(i) {
   playerTitle.textContent = song.n;
   playerArtist.textContent = song.a + (song.note ? " · " + song.note : "");
   playerLabel.textContent = song.main ? "Our theme song" : "Selected song";
-  playerCover.style.visibility = "visible";
-  playerCover.src = song.cover;
+  if (song.cover) {
+    playerCover.style.visibility = "visible";
+    playerCover.src = song.cover;
+  } else {
+    playerCover.removeAttribute("src");
+    playerCover.style.visibility = "hidden";
+  }
+  playerStoreLink.href = song.link;
+  playerStoreLink.textContent = song.linkLabel || "Full song on Apple Music ↗";
+  playerStoreLink.hidden = !song.link;
   toggleBtn.setAttribute("aria-label", "Play " + song.n);
 }
+function previewErrorMessage() {
+  return aud.error && aud.error.code === 4
+    ? "This browser can't play the preview format. Open the full song below."
+    : "Couldn't load this preview. Check your internet connection.";
+}
 function play(i) {
+  const song = C.songs[i];
+  if (!song.preview) {
+    externalSelection = true;
+    aud.pause();
+    cur = i; showSong(i);
+    seek.disabled = true; seek.value = "0";
+    elapsed.textContent = "0:00"; duration.textContent = "0:00";
+    playerStatus.textContent = "No in-page preview for this track. Use the link below to listen.";
+    mark();
+    return;
+  }
+  externalSelection = false;
   if (cur === i && !aud.paused) { aud.pause(); return; }
   if (cur !== i) {
-    cur = i; aud.src = C.songs[i].file; aud.load();
+    cur = i; aud.src = song.preview; aud.load();
     seek.value = "0"; elapsed.textContent = "0:00"; duration.textContent = "0:00";
     showSong(i);
   }
-  playerStatus.textContent = "Loading " + C.songs[i].n + "…";
+  playerStatus.textContent = "Loading " + song.n + "…";
   aud.play().catch(error => {
-    playerLabel.textContent = C.songs[i].main ? "Our theme song" : "Selected song";
+    playerLabel.textContent = song.main ? "Our theme song" : "Selected song";
     playerStatus.textContent = error.name === "NotAllowedError"
-      ? "Tap play to start " + C.songs[i].n + "."
-      : "Couldn't load the audio. Check " + C.songs[i].file + ".";
+      ? "Tap play to start " + song.n + "."
+      : error.name === "NotSupportedError"
+        ? "This browser can't play the preview format. Open the full song below."
+        : "Couldn't load this preview. Check your internet connection.";
   });
 }
 const mark = () => {
@@ -434,21 +475,32 @@ seek.addEventListener("input", () => {
 aud.onplay = () => { playerLabel.textContent = "Now playing"; playerStatus.textContent = "Enjoy the song ♡"; mark(); };
 aud.onpause = () => {
   mark();
-  if (cur >= 0 && !aud.ended && !aud.error) {
+  if (cur >= 0 && !aud.ended && !aud.error && !externalSelection) {
     playerLabel.textContent = C.songs[cur].main ? "Our theme song" : "Selected song";
     playerStatus.textContent = "Paused";
   }
 };
 aud.onerror = () => {
-  if (cur >= 0) {
+  if (cur >= 0 && !externalSelection) {
     playerLabel.textContent = C.songs[cur].main ? "Our theme song" : "Selected song";
-    playerStatus.textContent = "Couldn't load the audio. Check " + C.songs[cur].file + ".";
+    playerStatus.textContent = previewErrorMessage();
   }
 };
 aud.onloadedmetadata = aud.ontimeupdate = updateProgress;
-aud.onended = () => play((cur + 1) % C.songs.length);
+aud.onended = () => {
+  const next = (cur + 1) % C.songs.length;
+  if (C.songs[next].preview) play(next);
+  else {
+    externalSelection = true;
+    cur = next; showSong(next);
+    seek.disabled = true; seek.value = "0";
+    elapsed.textContent = "0:00"; duration.textContent = "0:00";
+    playerStatus.textContent = "No in-page preview for this track. Use the link below to listen.";
+    mark();
+  }
+};
 showSong(0); mark();
-add([txt("h2", "", "Our little playlist"), player, songWrap, txt("small", "", "Tap any track to play · music keeps playing as you swipe.")]);
+add([txt("h2", "", "Our little playlist"), player, songWrap, txt("small", "", "Tap a track for a 30-second preview when available · open the link for the full song.")]);
 
 const ending = el("div", "ending");
 const treats = el("div", "goodthings");
@@ -503,10 +555,10 @@ function dismissIntro() {
   intro.classList.add("leaving");
   setTimeout(() => intro.remove(), 700);
 }
-intro.addEventListener("click", dismissIntro);
-intro.addEventListener("keydown", e => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dismissIntro(); }
-});
+const introDismiss = $("intro-dismiss");
+introDismiss.addEventListener("click", dismissIntro);
+introDismiss.addEventListener("pointerup", dismissIntro);
+introDismiss.addEventListener("touchend", dismissIntro, {passive: true});
 let enteredPin = "";
 const pinDots = [...document.querySelectorAll(".pin-dot")];
 function updatePin() {
@@ -529,7 +581,7 @@ function heartPop(x, y) {
 function unlock() {
   if (enteredPin.length !== 4) return;
   if (enteredPin !== C.password) {
-    $("err").textContent = "Not quite, try again 🌷";
+    $("err").textContent = "nopeeee";
     $("pin-dots").classList.remove("shake"); void $("pin-dots").offsetWidth; $("pin-dots").classList.add("shake");
     enteredPin = ""; updatePin(); return;
   }

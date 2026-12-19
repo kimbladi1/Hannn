@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#F4A9BC;--blush:#FFE3EA;--milk:#FFF3F5;--mint:#E6F0DC;--matcha:#9DB88A;--matcha-d:#4E6B47;--ink:#4A3B45;--soft:#7d6a75}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--milk);color:var(--ink);font:500 17px/1.65 Quicksand,system-ui,sans-serif}
+h1,h2{font-family:'Young Serif',Georgia,serif;font-weight:400;line-height:1.15;color:var(--matcha-d)}
+h1{font-size:clamp(40px,11vw,72px)}h2{font-size:clamp(28px,7vw,40px);margin-bottom:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--matcha-d);outline-offset:3px}
+/* slides */
+#deck{position:fixed;inset:0;visibility:hidden}
+#deck.on{visibility:visible}
+.s{position:absolute;inset:0;overflow-y:auto;display:flex;padding:40px max(22px,13vw);transition:transform .68s cubic-bezier(.22,1,.36,1),opacity .42s ease}
+.s>div{margin:auto;width:100%;max-width:560px;text-align:center}
+.s.current>div{animation:arrive .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arrive{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.s.a{background:var(--blush)}.s.b{background:var(--milk)}.s.c{background:var(--mint)}
+.s.hide{opacity:0;pointer-events:none}
+.s p{margin-bottom:14px}.s small{color:var(--soft)}
+/* invisible tap edges */
+.edge{position:fixed;top:0;bottom:0;width:12vw;max-width:90px;z-index:10;border:0;background:transparent;visibility:hidden;outline-offset:-4px}
+.edge.on{visibility:visible}
+#bk{left:0}#fw{right:0}
+.edge:disabled{pointer-events:none}
+/* lock */
+#lock{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,var(--blush),var(--milk));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .6s}
+#lock.gone{opacity:0;pointer-events:none}
+#lock input{width:min(280px,80vw);padding:14px 20px;border-radius:999px;border:2px solid var(--pink);background:#fff;font:inherit;text-align:center;color:var(--ink)}
+.go{border:0;background:var(--pink);color:#fff;font-weight:600;padding:14px 32px;border-radius:999px;box-shadow:0 6px 0 #e08aa1;transition:transform .15s,box-shadow .15s}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 #e08aa1}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#err{color:#c0506f;min-height:1.5em;font-size:15px}
+/* hero */
+.tulips{width:min(220px,55vw);margin-bottom:6px}
+.sway{transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}.sway:nth-child(2){animation-delay:-1.6s}.sway:nth-child(3){animation-delay:-3.2s}
+@keyframes sway{50%{transform:rotate(3deg)}}
+/* letter */
+.letter{background:#fff;border-radius:26px 26px 26px 6px;padding:0 26px;max-height:0;overflow:hidden;text-align:left;transition:max-height 1s ease,padding .6s,margin .6s;box-shadow:0 12px 40px rgba(244,169,188,.35)}
+.letter.open{max-height:1400px;padding:30px 26px 16px;margin-top:10px}
+.sign{text-align:right;font-family:'Young Serif';color:var(--matcha-d)}
+.petal{position:fixed;top:-20px;width:12px;height:16px;border-radius:80% 0 80% 0;opacity:.65;pointer-events:none;animation:fall linear forwards;z-index:15}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+/* memory + photo */
+.mem .when{display:inline-block;background:#fff;color:var(--matcha-d);padding:4px 16px;border-radius:999px;margin-bottom:16px;font-size:15px}
+.mem .em{font-size:44px;display:block;margin-bottom:6px}
+.ph{width:100%;aspect-ratio:4/5;max-height:62vh;border-radius:28px;background:linear-gradient(135deg,var(--pink),var(--matcha));object-fit:cover;display:block;margin:0 auto 14px;box-shadow:0 12px 34px rgba(78,107,71,.25)}
+/* songs */
+.song{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid transparent;border-radius:20px;padding:8px;margin-bottom:10px;transition:border-color .2s}
+.song.on{border-color:var(--matcha)}.song.main{background:var(--matcha);color:#fff}.song.main small{color:#EAF3E2}
+.cov{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--pink),var(--matcha));flex:none;object-fit:cover}
+.song b{display:block;line-height:1.3}
+.ply{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--blush);color:var(--matcha-d);display:grid;place-items:center;flex:none;font-size:13px}
+.song.on .ply{background:var(--pink);color:#fff}
+.bar{height:6px;background:#fff;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--matcha-d)}
+.sl{overflow-y:auto}
+.cta{border:0;background:var(--pink);color:#fff;font-weight:600;padding:16px 30px;border-radius:999px;box-shadow:0 7px 0 #e08aa1;transition:transform .15s,box-shadow .15s}
+.cta:active{transform:translateY(6px);box-shadow:0 1px 0 #e08aa1}
+.ending{position:relative;isolation:isolate;padding:30px 20px;border-radius:34px;background:linear-gradient(145deg,#fff8f8 5%,#f8f2e7 52%,#edf3e6);box-shadow:0 18px 48px rgba(78,107,71,.12);overflow:hidden}
+.ending:before,.ending:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(1px);pointer-events:none}
+.ending:before{width:230px;height:230px;top:-115px;left:-85px;background:radial-gradient(circle,#f4a9bc99,transparent 70%)}
+.ending:after{width:260px;height:260px;right:-110px;bottom:-150px;background:radial-gradient(circle,#9db88a88,transparent 70%)}
+.ending h1{font-size:clamp(34px,9vw,54px);margin:10px 0}
+.ending p{color:var(--soft);margin-bottom:24px}
+.goodthings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 auto 24px;max-width:440px}
+.goodthing{position:relative;min-height:140px;padding:15px 8px 13px;border:1px solid rgba(255,255,255,.8);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 8px 20px rgba(74,59,69,.08);animation:floaty 4.5s ease-in-out infinite}
+.goodthing:nth-child(2){animation-delay:-1.5s}.goodthing:nth-child(3){animation-delay:-3s}
+.goodthing:before{content:"";position:absolute;width:90px;height:90px;top:-42px;right:-28px;border-radius:50%;background:rgba(255,255,255,.42)}
+.goodthing.cream{background:linear-gradient(155deg,#fff1e7,#f8c7c4)}
+.goodthing.flower{background:linear-gradient(155deg,#fff0f4,#f6cfdd)}
+.goodthing.matcha{background:linear-gradient(155deg,#f3f5e8,#cad9b9)}
+.goodthing .symbol{font-size:39px;line-height:1.15;filter:drop-shadow(0 5px 5px rgba(74,59,69,.14));z-index:1}
+.goodthing strong{font-size:13px;margin-top:8px;line-height:1.2}
+.goodthing small{font-size:10px;line-height:1.2;margin-top:4px;color:var(--soft)}
+@keyframes floaty{50%{transform:translateY(-5px)}}
+@media(max-width:360px){.ending{padding:24px 12px}.goodthings{gap:7px}.goodthing{min-height:128px;padding:12px 5px}.goodthing .symbol{font-size:35px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div style="font-size:46px">🍦</div>
+  <h2 id="lt" style="margin:0"></h2>
+  <p id="lh" style="color:var(--soft);max-width:300px"></p>
+  <input id="pw" type="password" placeholder="password" autocomplete="off" aria-label="Password">
+  <div id="err" role="alert"></div>
+  <button class="go" id="unl">Open</button>
+</div>
+
+<main id="deck"></main>
+
+<button class="edge" id="bk" aria-label="Previous slide"></button>
+<button class="edge" id="fw" aria-label="Next slide"></button>
+<audio id="aud" preload="none"></audio>
+
+<script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ================= EDIT THIS PART ONLY ================= */
+const C = {
+  password: "scar",          // change this. not case sensitive
+  lockTitle: "For my sweet girl",
+  lockHint: "Hint: the name you always call me.",  // shown on the lock screen
+  autoplayFirstSong: true,       // starts the first song after she unlocks
+
+  her: "Hannah",
+  me: "Antonio",
+  heroLine: "A simple gift that i made just for you.",
+  letter: [
+    "Hi my beautiful girl,",
+    "I wanted to make something that could stay, something you can open on a bad day, a slow day, or a day you just miss me.",
+    "You're my favorite person to be soft with. Even from far away, you make ordinary things like a matcha on a hot day, an ice cream you tell me about, and a flower in a shop window feel like little celebrations.",
+    "Thank you for being patient with the distance and for making home feel like a person, even through a screen.",
+    "I'm not going anywhere."
+  ],
+  memories: [
+    {e:"🌷", t:"The day we met",   d:"November 17, 2026", p:"Write what you remember: We've met in a game called Neighbors"},
+    {e:"📱", t:"Our late-night calls", d:"December 2026", p:"The goodnights, the time zones, games while on call, the nights you fell asleep on call, you look so cute when your sleeping."},
+    {e:"💗", t:"The day", d:"December 12, 2026", p:"The day you confessed to me, I accepted it because i had feelings for you too but i was too lowkey :>."}
+  ],
+
+  /* photos go in /photos */
+  photos: [
+    {src:"photos/1.png", cap:"Couple pic of us on top of a mountain"},
+    {src:"photos/2.png", cap:"Matching Avatar"},
+    {src:"photos/3.jpg", cap:"Eating ice cream while talkin"},
+    {src:"photos/4.jpg", cap:"Looks so good in this fit with ur beauty 😍"}
+  ],
+  /* covers in /covers, audio in /music (.mp4 or .mp3) */
+  songs: [
+    {n:"Bags", a:"Clairo", note:"our song", cover:"covers/bags.jpg", file:"music/bags.mp4", main:true},
+    {n:"Best Part", a:"Daniel Caesar & H.E.R.", cover:"covers/best-part.jpg", file:"music/best-part.mp4"},
+    {n:"Mahika", a:"Adie & Janine Teñoso", cover:"covers/mahika.jpg", file:"music/mahika.mp4"},
+    {n:"Perfect", a:"Ed Sheeran", cover:"covers/perfect.jpg", file:"music/perfect.mp4"},
+    {n:"Cotton Candy", a:"Artist name", cover:"covers/cotton-candy.jpg", file:"music/cotton-candy.mp4"},
+    {n:"Happy w U", a:"Arthur Nery", cover:"covers/happy-w-u.jpg", file:"music/happy-w-u.mp4"}
+  ],
+  endLine: "I love you, always.",
+  endSub: "Come back whenever you want."
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ======================================================= */
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+const txt = (tag, cls, t) => { const e = el(tag, cls); e.textContent = t; return e; };
+const tulips = `<svg class="tulips" viewBox="0 0 200 240" aria-hidden="true"><g class="sway"><path d="M100 235V110" stroke="#7FA06C" stroke-width="5" stroke-linecap="round"/><path d="M100 200c-30-4-42-28-40-50 22 6 36 22 40 50z" fill="#9DB88A"/><path d="M72 70c0-26 12-40 28-40s28 14 28 40c0 28-14 46-28 46S72 98 72 70z" fill="#F4A9BC"/><path d="M86 38c4 14 4 52 14 76-16-2-28-20-28-44 0-14 4-26 14-32zM114 38c-4 14-4 52-14 76 16-2 28-20 28-44 0-14-4-26-14-32z" fill="#F08FA8"/></g><g class="sway"><path d="M50 235V150" stroke="#7FA06C" stroke-width="4" stroke-linecap="round"/><path d="M30 128c0-18 8-28 20-28s20 10 20 28c0 20-10 32-20 32s-20-12-20-32z" fill="#FFC9D6"/><path d="M40 106c3 10 3 36 10 52-12-2-20-14-20-30 0-10 3-18 10-22z" fill="#F7B3C5"/></g><g class="sway"><path d="M152 235V145" stroke="#7FA06C" stroke-width="4" stroke-linecap="round"/><path d="M132 122c0-18 8-28 20-28s20 10 20 28c0 20-10 32-20 32s-20-12-20-32z" fill="#F4A9BC"/><path d="M142 100c3 10 3 36 10 52-12-2-20-14-20-30 0-10 3-18 10-22z" fill="#EE92AA"/></g></svg>`;
+
+/* ---- build slides ---- */
+const slides = [];
+const add = node => { const s = el("section", "s " + "abc"[slides.length % 3]); const w = el("div"); w.append(...[].concat(node)); s.append(w); slides.push(s); return s; };
+
+add([el("div", "", tulips), txt("h1", "", "For " + C.her), txt("p", "", C.heroLine), txt("small", "", "Tap the left and right edge :)")]);
+
+const letter = el("div", "letter");
+C.letter.forEach(t => letter.append(txt("p", "", t)));
+letter.append(txt("p", "sign", "Yours, " + C.me));
+const openBtn = txt("button", "cta", "Open when you're ready :)");
+openBtn.onclick = () => {
+  letter.classList.add("open"); openBtn.style.display = "none";
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  for (let i = 0; i < 18; i++) setTimeout(() => {
+    const p = el("i", "petal"); p.style.left = Math.random() * 100 + "vw";
+    p.style.animationDuration = 4 + Math.random() * 4 + "s";
+    p.style.background = Math.random() > .7 ? "#9DB88A" : "#F4A9BC";
+    document.body.append(p); setTimeout(() => p.remove(), 8500);
+  }, i * 170);
+};
+add([txt("h2", "", "A little letter"), openBtn, letter]);
+
+C.memories.forEach(m => add(el("div", "mem")).firstChild.firstChild.append(
+  txt("span", "em", m.e), txt("span", "when", m.d), txt("h2", "", m.t), txt("p", "", m.p)));
+
+C.photos.forEach(ph => {
+  const im = new Image(); im.className = "ph"; im.alt = ph.cap; im.src = ph.src; im.onerror = () => im.removeAttribute("src");
+  add([im, txt("p", "", ph.cap)]);
+});
+
+const aud = $("aud"); let cur = -1; const rows = [];
+const songWrap = el("div");
+const bar = el("div", "bar", "<i></i>");
+C.songs.forEach((s, i) => {
+  const b = el("button", "song" + (s.main ? " main" : ""), '<img class="cov" alt=""><span><b></b><small></small></span><span class="ply">▶</span>');
+  const img = b.querySelector("img"); img.src = s.cover; img.onerror = () => img.removeAttribute("src");
+  b.querySelector("b").textContent = s.n;
+  b.querySelector("small").textContent = s.a + (s.note ? " · " + s.note : "");
+  b.onclick = () => play(i);
+  rows.push(b); songWrap.append(b);
+});
+function play(i) {
+  if (cur === i && !aud.paused) { aud.pause(); return; }
+  if (cur !== i) { aud.src = C.songs[i].file; cur = i; }
+  aud.play().catch(() => {});
+}
+const mark = () => rows.forEach((r, i) => { const on = i === cur && !aud.paused; r.classList.toggle("on", on); r.querySelector(".ply").textContent = on ? "❚❚" : "▶"; });
+aud.onplay = aud.onpause = mark;
+aud.ontimeupdate = () => bar.firstChild.style.width = (aud.currentTime / (aud.duration || 1) * 100) + "%";
+aud.onended = () => play((cur + 1) % C.songs.length);
+add([txt("h2", "", "Songs that sound like you"), songWrap, bar, txt("small", "", "the music keeps playing while you swipe")]);
+
+const ending = el("div", "ending");
+const treats = el("div", "goodthings");
+[
+  ["cream", "🍦", "Ice cream", "sweet little joys"],
+  ["flower", "🌷", "Flowers", "soft things bloom"],
+  ["matcha", "🍵", "Matcha", "a slow sip together"]
+].forEach(([theme, symbol, title, caption]) => {
+  const card = el("div", "goodthing " + theme);
+  card.append(txt("span", "symbol", symbol), txt("strong", "", title), txt("small", "", caption));
+  treats.append(card);
+});
+ending.append(treats, txt("h1", "", C.endLine), txt("p", "", C.endSub));
+add(ending);
+
+/* ---- deck logic ---- */
+const deck = $("deck"); let i = 0;
+slides.forEach(s => deck.append(s));
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => { s.style.transform = `translateX(${(k - i) * 100}%)`; s.classList.toggle("hide", k !== i); s.classList.toggle("current", k === i); s.inert = k !== i; });
+  $("bk").disabled = i === 0; $("fw").disabled = i === slides.length - 1;
+  slides[i].scrollTop = 0;
+}
+$("bk").onclick = () => show(i - 1);
+$("fw").onclick = () => show(i + 1);
+addEventListener("keydown", e => { if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); });
+let x0 = null, y0 = 0;
+deck.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+deck.addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) show(i + (dx < 0 ? 1 : -1));
+  x0 = null;
+}, {passive: true});
+show(0);
+
+/* ---- password ---- */
+$("lt").textContent = C.lockTitle; $("lh").textContent = C.lockHint;
+function unlock() {
+  if ($("pw").value.trim().toLowerCase() !== C.password.trim().toLowerCase()) {
+    $("err").textContent = "Not quite, try again 🌷";
+    $("pw").classList.remove("shake"); void $("pw").offsetWidth; $("pw").classList.add("shake"); return;
+  }
+  $("lock").classList.add("gone"); deck.classList.add("on"); $("bk").classList.add("on"); $("fw").classList.add("on");
+  setTimeout(() => $("lock").remove(), 700);
+  if (C.autoplayFirstSong) play(0);
+}
+$("unl").onclick = unlock;
+$("pw").addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+</script>
+</body>
+</html>

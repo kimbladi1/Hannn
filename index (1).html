@@ -99,18 +99,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .now-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:600;line-height:1.35}
 .now-artist{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font-size:13px}
 .player-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 7px}
-.player-btn{width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--matcha-d);font-size:20px}
+.player-btn{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--matcha-d);font-size:20px;touch-action:manipulation}
 .player-btn:active{transform:scale(.92)}
-.player-btn.primary{width:44px;height:44px;background:var(--pink);color:#fff;font-size:16px;box-shadow:0 5px 12px rgba(220,132,158,.28)}
+.player-btn.primary{width:48px;height:48px;background:var(--pink);color:#fff;font-size:16px;box-shadow:0 5px 12px rgba(220,132,158,.28)}
 .seek{display:block;width:100%;height:18px;margin:0;accent-color:#db8ca4;cursor:pointer}
 .seek:disabled{opacity:.52;cursor:default}
 .player-times{display:flex;justify-content:space-between;color:var(--soft);font-size:11px;font-variant-numeric:tabular-nums}
 .player-status{min-height:1.4em;margin-top:8px;color:#987380;font-size:12px;text-align:center}
-.store-link{display:block;width:fit-content;margin:7px auto 0;color:#9b5870;font-size:12px;font-weight:600;text-decoration:none}
+.store-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;box-sizing:border-box;margin:9px auto 0;padding:10px 14px;border:1px solid rgba(220,140,164,.28);border-radius:999px;background:#fff0f4;color:#9b5870;font-size:14px;font-weight:600;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .store-link:hover{text-decoration:underline}
 .store-link[hidden]{display:none}
 .song-list{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;padding:2px 3px 8px}
-.song{display:flex;align-items:center;gap:11px;width:100%;min-width:0;max-width:100%;text-align:left;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.95);border-radius:19px;padding:8px 10px;color:var(--ink);box-shadow:0 4px 12px rgba(114,83,98,.06);transition:transform .18s,border-color .2s,background .2s,box-shadow .2s}
+.song{display:flex;align-items:center;gap:11px;width:100%;min-width:0;max-width:100%;text-align:left;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.95);border-radius:19px;padding:8px 10px;color:var(--ink);box-shadow:0 4px 12px rgba(114,83,98,.06);transition:transform .18s,border-color .2s,background .2s,box-shadow .2s;touch-action:manipulation}
 .song:active{transform:scale(.985)}
 .song.on{border-color:#e4a4b7;background:linear-gradient(120deg,#fff,#fff1f5);box-shadow:0 6px 16px rgba(208,129,153,.14)}
 .song.main{border-color:#f0c4d1}
@@ -371,8 +371,6 @@ const duration = txt("span", "", "0:00");
 const times = el("div", "player-times");
 times.append(elapsed, duration);
 const playerStoreLink = el("a", "store-link", "Full song on Apple Music ↗");
-playerStoreLink.target = "_blank";
-playerStoreLink.rel = "noopener noreferrer";
 const player = el("div", "music-player");
 player.append(playerHead, controls, seek, times, playerStatus, playerStoreLink);
 const songWrap = el("div", "song-list");
